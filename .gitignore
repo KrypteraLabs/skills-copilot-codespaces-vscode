@@ -1,0 +1,51 @@
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+id_rsa*
+id_ed25519*
+*private*key*
+*credential*
+*secret*
+*seed*
+*mnemonic*
+secrets/
+credentials/
+keys/
+
+# Local data and logs
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+*.log
+logs/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+build/
+dist/
+node_modules/
+.next/
+out/
+.env.local
+.env.*.local
+
+# Editors and operating systems
+.idea/
+.vscode/
+.DS_Store

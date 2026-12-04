@@ -8,65 +8,67 @@ signing, or connection to an external AI, payment, or identity service.
 
 - [x] Define the MVP scope, module boundaries, proposed repository structure,
   security rules, and initial networks.
-- [x] Document that this repository is architecture-only; no dependencies or
-  external connections are configured.
+- [x] Add security guardrails, pinned dependency declarations, and CI templates.
 
 **Exit criteria:** architecture and development constraints are reviewed by a
 human.
 
 ## Phase 1 — Local application foundation
 
-- Create the proposed Python package structure and pinned dependency manifest
-  after dependency review.
-- Add FastAPI application wiring, typed domain records, and SQLite schema
-  migrations.
-- Establish pytest unit and local-SQLite integration test conventions.
-- Verify setup documentation and tests on Linux and Android Termux.
+- [x] Create the Python module structure, pinned top-level dependency
+  declarations, minimal offline FastAPI health surface, and mock unit tests.
+- [x] Add an optional local SQLite store for monitored block hashes and alerts.
+- [ ] Add migrations and persistent repositories for subscriptions, usage, and
+  reports.
+- [ ] Verify approved setup and tests on Linux and Android Termux.
 
 **Exit criteria:** application starts locally without connecting to a chain or
 external service; tests use local fixtures only.
 
 ## Phase 2 — Read-only Base monitoring
 
-- Implement an injected Web3.py read-only provider interface.
-- Validate chain IDs and support Base (`8453`) and Base Sepolia (`84532`).
-- Poll configured blocks/logs, normalize records, and persist resumable scan
-  cursors.
-- Add deterministic provider-mocked tests for gaps, retries, and duplicate
-  observations.
+- [x] Implement injectable Web3.py read-only providers, chain ID checks, event
+  polling, retry/rate limiting, threshold alerts, and in-memory reorg/dedup
+  handling.
+- [x] Add mocked provider tests for mainnet config, retries, thresholds, and
+  replacement events.
+- [ ] Add durable cursor/event persistence and Base Sepolia RPC integration
+  tests after approval.
 
 **Exit criteria:** monitoring never signs or submits transactions; chain access
 is explicit, configurable, and disabled by default.
 
 ## Phase 3 — Explainable risk detection
 
-- Add versioned rules for suspicious transaction signals, token approvals,
-  ownership/role changes, and recognized proxy upgrades.
-- Add contract risk checks with explicit coverage limits and evidence links.
-- Persist alert severity, rationale, provenance, and review status.
+- [x] Add rules for unlimited approvals, configured unexpected permissions,
+  ownership/proxy deviations, transaction frequency/draining patterns, and
+  approved threat-intelligence indicators.
+- [x] Include evidence, 0–100 scores, confidence, recommendations, and
+  suspected-vs-event classification.
+- [ ] Add rule versioning, broader contract checks, persistent findings, and
+  validated production threat-intelligence governance.
 
 **Exit criteria:** each supported signal is covered by offline tests and
 findings distinguish detected evidence from inferred risk.
 
 ## Phase 4 — API, reporting, and subscription entitlements
 
-- Expose validated, paginated FastAPI endpoints for targets, findings, alerts,
-  reports, and entitlements.
-- Add tenant-aware authorization before any multi-user deployment.
-- Export incident evidence in JSON and CSV with safe output encoding.
-- Implement plan and feature-entitlement evaluation without payment processing.
+- [x] Add in-memory configurable tier entitlements, API usage counters/rate
+  limits, and simulated-only payment receipts.
+- [x] Add mock-only report CSV export in the browser with spreadsheet formula
+  neutralization.
+- [ ] Implement authenticated, tenant-isolated API endpoints and persistent
+  usage/report data.
 
 **Exit criteria:** API tests use local storage; report exports omit secrets and
 handle untrusted chain text safely.
 
 ## Phase 5 — AI-assisted analysis
 
-- Define an analysis-provider interface and begin with deterministic/offline
-  test doubles.
-- Minimize evidence supplied for analysis and store output separately with
-  model/configuration provenance, uncertainty, and human-review status.
-- Add tests that ensure analysis cannot invoke transaction, account, or
-  destructive operations.
+- [x] Define optional text-only provider interface, deterministic fallback,
+  evidence separation, prompt-injection screening, and redaction.
+- [ ] Integrate a reviewed provider only after explicit approval and security
+  evaluation; keep tool access disabled.
 
 **Exit criteria:** no external AI service is enabled by default; all generated
 content is advisory and evidence-linked.
@@ -82,3 +84,12 @@ content is advisory and evidence-linked.
 
 **Exit criteria:** documented security review and explicit human approval for
 each production integration; no automatic deployment or transaction signing.
+
+## Phase 7 — Dashboard and operations preparation
+
+- [x] Add a responsive Next.js/TypeScript mock dashboard with no backend
+  connection or external font/service requests.
+- [x] Document pre-production review, Base Sepolia test plan, deployment,
+  rollback, incident-response, readiness, and unresolved items.
+- [ ] Complete dependency lock/audit, approved integration testing, production
+  control implementation, and human release approval.

@@ -1,62 +1,98 @@
 # Kryptera Sentinel
 
-Kryptera Sentinel is a planned, AI-assisted blockchain security monitoring and
-threat detection platform developed by Kryptera Labs. Its minimum viable
-product (MVP) is designed to monitor Base and Base Sepolia, identify potentially
-risky activity, and produce evidence-based security alerts and incident reports.
+Kryptera Sentinel is Kryptera Labs' planned blockchain security monitoring and
+threat-analysis platform. This repository now contains an offline-first
+monitoring/detection prototype, a mock-only Next.js dashboard, security
+automation configuration, and operational readiness documentation.
 
-> **Current status:** This repository contains the product architecture and
-> development plan only. No application, blockchain connection, external
-> integration, or deployment is configured.
+> **Safety and status:** No service is deployed, no blockchain RPC is contacted
+> unless a configured monitor is explicitly constructed, and no wallet, signing,
+> transaction, payment, or external AI integration is enabled. The dashboard
+> uses static mock data and is not connected to the Python API.
 
-## MVP capabilities
+## Features in this prototype
 
-- Monitor transactions and selected contract events.
-- Analyze contract risks using explainable, rule-based checks.
-- Track wallet token approvals and permission-related activity.
-- Detect suspicious transactions, contract ownership changes, and proxy
-  implementation upgrades.
-- Generate alerts and exportable incident reports.
-- Provide optional AI-assisted analysis of collected evidence. AI output is
-  advisory and requires human review.
-- Model subscription plans and feature entitlements without processing
-  payments in the MVP.
+- Read-only Web3.py monitoring for Base (`8453`) and Base Sepolia (`84532`).
+- ERC-20 transfers/approvals, NFT operator approvals, configured contract
+  ownership/proxy events, configurable large-native-transaction alerts, retry
+  and request-rate controls, chain validation, deduplication, and shallow
+  reorganization handling.
+- Explainable rule-based findings for unlimited approvals, unexpected
+  permissions, configured ownership/proxy deviations, transaction patterns,
+  potential draining activity, and explicitly allowlisted threat-intelligence
+  indicators.
+- Risk scores (0–100), confidence, evidence, recommended defensive actions,
+  and separate event/finality status and threat classification.
+- Optional AI-assisted explanation with an offline fallback, prompt-injection
+  rejection, evidence separation, and sensitive-value redaction. No provider is
+  built in or called by default.
+- In-memory subscription tier entitlements, usage tracking, and rate limits;
+  payments are simulated only.
+- An offline-only FastAPI health surface and responsive mock dashboard under
+  `/web`.
+- CodeQL, Dependabot, Bandit, `pip-audit`, mocked pytest tests, and least-
+  privilege workflow configuration.
 
-## Technology choices
+## Stack
 
-- **Python** for the application.
-- **FastAPI** for the HTTP API.
-- **Web3.py** behind a read-only blockchain access boundary.
-- **SQLite** for local MVP persistence.
-- **pytest** for automated tests.
+- Python 3.10+, FastAPI, Web3.py, SQLite for explicitly enabled local monitor
+  state, pytest.
+- Next.js 16 / React / TypeScript for the mock dashboard.
+- Base and Base Sepolia as initial network targets.
 
-The initial network targets are Base (chain ID `8453`) and Base Sepolia (chain
-ID `84532`). Network access is not enabled by this documentation-only
-repository state.
+## Repository map
 
-## Architecture and repository layout
+```text
+.github/                  Workflows, Dependabot, PR review template
+contracts/                Reviewed interface/fixture space; no deployment
+docs/                     Architecture, tests, security, operations, readiness
+scripts/                  Reserved local utilities; no external scripts
+src/api/                  Offline health endpoint only; no production API
+src/analysis/              Optional advisory analysis
+src/detection/             Explainable defensive rules
+src/monitoring/            Read-only Web3.py monitor
+src/reporting/             Reserved incident reporting package
+src/security/              Configuration and local subscriptions/usage
+src/storage/               Explicitly enabled local SQLite monitor state
+tests/                    Mock-only unit tests
+web/                      Next.js mock dashboard
+```
 
-See [the architecture document](docs/ARCHITECTURE.md) for component boundaries,
-data flows, security controls, and the proposed source tree. The planned
-application is divided into independent blockchain monitoring, risk detection,
-reporting, API, and AI analysis modules.
+See [the architecture](docs/ARCHITECTURE.md), [open issues](docs/OPEN_ISSUES.md),
+and [development roadmap](docs/ROADMAP.md).
 
-## Development roadmap
+## Local setup
 
-See [the development roadmap](docs/ROADMAP.md) for phased milestones and
-acceptance criteria.
+Dependencies are pinned in `pyproject.toml` and `web/package.json`. They have
+not been installed in this task. Install only after explicit maintainer
+approval. The frontend lockfile is also intentionally absent because dependency
+installation/lock generation was not approved.
 
-## Security
+When approved, use a Python virtual environment and the setup in
+[CONTRIBUTING.md](CONTRIBUTING.md). `.env.example` is a reference template;
+the application reads process environment variables and does not automatically
+load `.env`. Configure only approved read-only RPC endpoints and public
+addresses through an approved local mechanism, and never enter private keys,
+seed phrases, or recovery phrases.
 
-Repository-wide development requirements are in
-[`.github/copilot-instructions.md`](.github/copilot-instructions.md). In
-particular, Sentinel is read-only by default: it must not sign transactions,
-deploy contracts, request recovery phrases, or perform destructive actions
-without human approval. AI analysis must never initiate an on-chain or account
-action.
+The monitor's `from_configured_rpc` method initiates RPC requests when called.
+Importing the packages or creating the FastAPI app makes no network requests.
+The dashboard uses local mock data only and makes no backend/API calls.
 
-## Development environments
+## Security and operations
 
-The planned development workflow supports Linux and Android Termux. Environment
-setup and dependency installation are intentionally not included at this
-architecture stage.
+- Read [SECURITY.md](SECURITY.md) and
+  [the pre-production review](docs/PRE_PRODUCTION_SECURITY_REVIEW.md).
+- Follow [the Base Sepolia test plan](docs/BASE_SEPOLIA_TEST_PLAN.md).
+- Review [manual GitHub security settings](docs/SECURITY_SETTINGS.md).
+- Use [deployment](docs/DEPLOYMENT.md), [rollback](docs/ROLLBACK.md), and
+  [incident response](docs/INCIDENT_RESPONSE.md) procedures only after
+  authorization.
+- Check [production readiness](docs/PRODUCTION_READINESS.md); no deployment is
+  currently approved or ready.
+
+## Explicitly out of scope
+
+Transaction signing/submission, transfers, automated trading, private key or
+recovery-phrase handling, automatic approval revocation, autonomous AI
+actions, payment processing, wallet connection, and production deployment.
